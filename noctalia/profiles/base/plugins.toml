@@ -1,15 +1,16 @@
 [plugins]
-# auto_update = false
+auto_update = "none"
 enabled = [
     "noctalia/translator",
     "nullptr/fish",
     "oldirtty/color_picker",
     "noctalia/example",
     "noctalia/kaomoji",
-    "k4n4t4/hypr-submap",
-    "alexander/screen-toolkit",
+    "nullptr/lyrics-bar",
+    "noctalia/bitwarden",
     "nullptr/bongocat",
-    "nullptr/lyrics"
+    "nullptr/cozy",
+    "alexander/screen-toolkit"
 ]
 
 [[plugins.source]]
@@ -27,9 +28,20 @@ kind = "path"
 location = "~/dotfiles/noctalia/plugins"
 name = "dev"
 
-[plugin_settings."nullptr/lyrics"]
-providers = [ "lrclib", "netease", "musixmatch" ]
+[plugin_settings."nullptr/lyrics-bar"]
 allow_plain_text = false
 enhanced = true
 selector_placement = "floating"
+
+[plugin_settings."noctalia/bitwarden"]
+clear_clipboard_seconds = 15
+gen_length = 30
+gen_special = true
+
+[plugin_settings."nullptr/background"]
+background_placement = "floating"
+jpeg = true
+latest = true
+longitude = "-5"
+satellite = "meteosat-wide"
 

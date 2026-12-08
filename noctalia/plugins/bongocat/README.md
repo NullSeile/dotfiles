@@ -40,7 +40,6 @@ Audio reactivity uses Noctalia's PipeWire spectrum callback.
 | `audio_spectrum` | `bool` | `false` | Enables PipeWire audio spectrum events. |
 | `tappy_mode` | `bool` | `false` | Makes the cat tap its paws to detected beats. |
 | `rave_mode` | `bool` | `false` | Flashes cat colors on detected beats. |
-| `use_mpris_filter` | `bool` | `false` | Reacts only while an MPRIS player is playing. |
 
 ## IPC
 

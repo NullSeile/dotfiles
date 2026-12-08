@@ -15,9 +15,6 @@
     },
     "rave_mode": {
       "label": "Rave colors on beat"
-    },
-    "use_mpris_filter": {
-      "label": "Only react while media plays"
     }
   }
 }

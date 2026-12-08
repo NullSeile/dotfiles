@@ -1,6 +1,6 @@
 [lockscreen]
 wallpaper = "/home/lia/dotfiles/himawari-wallpaper/lastest.png"
-blurred_desktop = true
+blurred_desktop = false
 
 [lockscreen_widgets]
 enabled = true
@@ -26,8 +26,8 @@ widget_order = [
     cx = 960.0
     cy = 898.0
     output = "HDMI-A-1"
-    placement_height = 0.0
-    placement_width = 0.0
+    placement_height = 1080.0
+    placement_width = 1920.0
     rotation = 0.0
     type = "login_box"
 

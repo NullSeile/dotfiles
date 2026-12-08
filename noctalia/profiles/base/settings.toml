@@ -1,4 +1,5 @@
 [audio]
+enable_sounds = false
 enable_overdrive = true
 
 [brightness]
@@ -31,6 +32,11 @@ telemetry_enabled = true
 [shell.launcher]
 categories = false
 compact = true
+show_app_actions = true
+
+[shell.screenshot]
+annotate = true
+close_on_copy = false
 
 [shell.launcher.providers.session]
 global = true

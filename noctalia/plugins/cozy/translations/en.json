@@ -1,0 +1,8 @@
+{
+  "settings": {
+    "invert": {
+      "label": "Invert room",
+      "description": "Paint the room with the other mode's surfaces, so dark mode gets the light room."
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "source_label": "Lyrics source",
+  "select_lyrics": "Click to choose lyrics source",
+  "panel": {
+    "clear_preference": "Use default source",
+    "close": "Close",
+    "enhanced": "Enhanced",
+    "lines": "lines",
+    "loading": "Searching for lyrics…",
+    "loading_hint": "Checking each configured provider.",
+    "loading_more": "Still searching other providers…",
+    "no_providers": "No lyrics found",
+    "no_track": "Nothing playing",
+    "saved": "Saved",
+    "source_count": "{count} sources available",
+    "synced": "Synced",
+    "title": "Lyrics sources",
+    "unsynced": "Unsynced"
+  },
+  "settings": {
+    "active_color": {
+      "description": "Color used for the current and already-sung lyric characters. Defaults to the interface text color.",
+      "label": "Active lyric color"
+    },
+    "allow_plain_text": {
+      "description": "Fall back to unsynced lyrics when no provider has a synchronized version.",
+      "label": "Allow plain-text lyrics"
+    },
+    "animation": {
+      "description": "How lyrics animate on line change.",
+      "label": "Animation",
+      "options": {
+        "blink": "Blink reveal",
+        "cascade": "Character cascade",
+        "fade": "Fade",
+        "none": "No animation",
+        "pulse": "Pulse fade",
+        "typewriter": "Typewriter reveal",
+        "wave": "Character wave reveal"
+      }
+    },
+    "char_width": {
+      "description": "Approximate pixel width per character. Fractional-cells mode uses it as the widget's minimum width.",
+      "label": "Character width (px)"
+    },
+    "cue_font_family": {
+      "description": "Installed font family used only for intro and interlude characters in custom-font mode. Leave empty to follow Noctalia.",
+      "label": "Intro/interlude font"
+    },
+    "cue_font_mode": {
+      "description": "Choose whether intro and interlude characters follow Noctalia's interface font or use another installed font.",
+      "label": "Intro/interlude font mode",
+      "options": {
+        "custom": "Custom font",
+        "follow": "Follow interface font"
+      }
+    },
+    "enhanced": {
+      "description": "Request word-by-word timings when the provider has them (NetEase YRC/KRC, LRCLIB Lyricsfile, lrcmux, LyricsPlus).",
+      "label": "Enhanced word-by-word timing"
+    },
+    "font_family": {
+      "description": "Installed font family for all lyrics. Leave empty to follow Noctalia.",
+      "label": "Lyrics font family"
+    },
+    "font_weight": {
+      "description": "Weight used for primary lyrics.",
+      "label": "Lyrics font weight",
+      "options": {
+        "bold": "Bold",
+        "heavy": "Heavy",
+        "light": "Light",
+        "medium": "Medium",
+        "normal": "Normal",
+        "semibold": "Semibold",
+        "thin": "Thin"
+      }
+    },
+    "gradient": {
+      "description": "Light up each character as the song progresses (karaoke style).",
+      "label": "Per-character gradient"
+    },
+    "hide_when_no_lyrics": {
+      "description": "Collapse the widget entirely when no lyrics could be fetched.",
+      "label": "Hide when no lyrics"
+    },
+    "hide_when_paused": {
+      "description": "Collapse the widget while playback is paused.",
+      "label": "Hide when paused"
+    },
+    "inactive_color": {
+      "description": "Color used for upcoming lyrics and paused playback.",
+      "label": "Inactive lyric color"
+    },
+    "karaoke_enabled": {
+      "description": "Highlight lyrics character by character. Without word timing, progress is simulated across the line unless the option below requires real timings.",
+      "label": "Per-character karaoke"
+    },
+    "karaoke_require_timing": {
+      "description": "Only run per-character karaoke when the source provides word or character timings. Line-only lyrics stay fully highlighted.",
+      "label": "Require word timing"
+    },
+    "lyrics_offset_ms": {
+      "description": "Positive values show lyrics earlier; negative values show them later.",
+      "label": "Lyrics offset (ms)"
+    },
+    "max_chars": {
+      "description": "Visible width of the widget in character cells. Long lines keep the current lyric centered.",
+      "label": "Max characters"
+    },
+    "window_mode": {
+      "description": "How a long line is cut to the max character width. Whole characters keep a stable width in a monospace font. Fractional cells is the previous width estimate.",
+      "label": "Scrolling window",
+      "options": {
+        "cells": "Whole characters",
+        "units": "Fractional cells"
+      }
+    },
+    "player_allowlist": {
+      "description": "Only use matching MPRIS player names or instances. Supports * wildcards; leave empty to allow all players.",
+      "label": "Allowed players"
+    },
+    "player_blocklist": {
+      "description": "Ignore matching MPRIS player names or instances. Supports * wildcards and takes priority over the allowlist.",
+      "label": "Blocked players"
+    },
+    "poll_interval_ms": {
+      "description": "How often the service refreshes MPRIS metadata and playback position.",
+      "label": "Player polling interval (ms)"
+    },
+    "font_size": {
+      "description": "Font size for the lyric line. Zero follows Noctalia.",
+      "label": "Lyric font size"
+    },
+    "providers": {
+      "description": "Providers queried: lrclib, netease, kugou, lrcmux, or lyricsplus.",
+      "label": "Lyrics providers"
+    }
+  }
+}

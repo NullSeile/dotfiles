@@ -18,9 +18,12 @@ shadow = false
 thickness = 26
 widget_spacing = 4
 
-start = [ "workspaces", "volume", "brightness", "media", "lyrics", "bluetooth" ]
+start = [ "workspaces", "volume", "brightness", "media", "lyrics-bar", "bluetooth" ]
 center = [ "clock", "privacy" ]
-end = [ "network", "battery", "group:sys_monitor", "tray", "cat-kanata" ]
+end = [ "battery_power", "network", "battery", "batt-draw", "group:sys_monitor", "tray", "cat-kanata" ]
+
+[widget.batt-draw]
+type = "nullptr/battery:draw"
 
 [widget.workspaces]
 font_weight = 700
@@ -28,10 +31,12 @@ scroll_repeat = "steps"
 focused_output_only = true
 
 [widget.volume]
-show_label = false
+peek = true
+show_label = true
 
 [widget.brightness]
-show_label = false
+peek = true
+show_label = true
 
 [widget.media]
 hide_when_no_media = true
@@ -43,7 +48,7 @@ title_scroll = "on_hover"
 type = "nullptr/lyrics:lyrics"
 animation = "none"
 enable_scroll = false
-lyrics_offset_ms = -800
+lyrics_offset_ms = 0
 max_chars = 25
 
 [widget.bluetooth]
@@ -60,6 +65,11 @@ hide_inactive = true
 
 
 [widget.battery]
+hide_when_full = true
+
+
+[widget.battery_power]
+type = "battery"
 hide_when_full = true
 
 [[bar.bar.capsule_group]]
@@ -86,6 +96,9 @@ hidden = [ "nm-applet" ]
 
 [widget.cat-kanata]
 type = "nullptr/bongocat:cat-kanata"
+audio_spectrum = true
+tappy_mode = true
+use_mpris_filter = true
 capsule = true
 capsule_padding = 2
 font_scale = 1.5

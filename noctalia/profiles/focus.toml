@@ -4,6 +4,9 @@ files = ["./base"]
 [shell]
 corner_radius_scale = 0.0
 
+[shell.screen_corners]
+enabled = false
+
 [bar.bar]
 background_opacity = 1.0
 capsule_radius = 0

@@ -51,7 +51,6 @@ local blinking = false
 local AUDIO_SPECTRUM_ENABLED = noctalia.getConfig("audio_spectrum") == true
 local RAVE_MODE = noctalia.getConfig("rave_mode") == true
 local TAPPY_MODE = noctalia.getConfig("tappy_mode") == true
-local USE_MPRIS_FILTER = noctalia.getConfig("use_mpris_filter") == true
 
 local idleTicks = 0
 local waitingTicks = 0
@@ -61,19 +60,11 @@ local nextBlinkIn = 0
 local IDLE_TICKS = 5       -- 250ms to return paws to idle after typing stops
 local WAITING_TICKS = 100  -- 5s of idle -> sleeping
 local BLINK_DURATION = 9   -- ~450ms blink
-local BLINK_MIN = 120      -- ~6s minimum between blinks
-local BLINK_MAX = 280      -- ~14s max between blinks
+local BLINK_MIN = 1200      -- ~6s minimum between blinks
+local BLINK_MAX = 2800      -- ~14s max between blinks
 
 local rainbowIndex = 1
 local rainbowColors = { "#aa0000", "#b65c02", "#bb9c14", "#00a100", "#01019b", "#37005c", "#6a0196" }
-local audioIntensity = 0
-local smoothedIntensity = 0
-local previousIntensity = 0
-local bassIntensity = 0
-local beatThreshold = 0.07
-local bigBeatThreshold = 0.67
-local beatDeltaThreshold = 0.014
-local beatCooldownTicks = 0 -- ~100ms
 local raveFlashTicks = 0    -- ~100ms
 local audioConfigWarned = false
 
@@ -85,26 +76,16 @@ nextBlinkIn = randomBlinkDelay()
 
 local function applyCatColor()
   if RAVE_MODE and raveFlashTicks > 0 then
-    -- return rainbowColors[rainbowIndex]
     barWidget.setColor(rainbowColors[rainbowIndex], "script")
   else
-    -- return "on_surface"
     barWidget.setColor("on_surface")
   end
 end
 
 local function refreshDisplay()
   applyCatColor()
-  -- local color = applyCatColor()
   local text = if paused or waiting then SLEEP_GLYPH elseif blinking then BLINK_GLYPH else glyphs[catState] or "bc"
   barWidget.setText(text)
-  -- barWidget.render(ui.column({paddingH = -2}, {ui.label({
-  --   text = text,
-  --   fontSize = 18,
-  --   fontFamily = "bongocat",
-  --   baseline = "pictographic",
-  --   color = color
-  -- })}))
 end
 
 local function onKeyDown(isBigHit)
@@ -220,6 +201,19 @@ local function validateInputPattern(pattern)
   return true
 end
 
+local function startBeatDetector()
+  local pluginDir = noctalia.pluginDir() or "."
+  if not noctalia.runStream(pluginDir .. "/follow.py", function(line: string)
+    if not TAPPY_MODE then return end
+    onBeatTap(false)
+  end) then
+    noctalia.notifyError("Bongo Cat", "Unable to start beat detector (PipeWire audio spectrum)")
+    return
+  end
+end
+
+startBeatDetector()
+
 local function startInputReader()
   noctalia.runAsync("libinput list-devices | awk -v name=\"kanata\" '/^Device:/{d=$0} /^Kernel:/{if (d ~ name) print $2}'",
     function(result: CommandResult)
@@ -315,10 +309,6 @@ function update()
     noctalia.notifyError("Bongo Cat", "Set audio_spectrum = true to use rave_mode or tappy_mode.")
   end
 
-  if beatCooldownTicks > 0 then
-    beatCooldownTicks -= 1
-  end
-
   if raveFlashTicks > 0 then
     raveFlashTicks -= 1
     if raveFlashTicks == 0 then
@@ -365,58 +355,6 @@ function update()
         refreshDisplay()
       end
     end
-  end
-end
-
-function onAudioSpectrum(valuesCsv, stateCsv)
-  if paused then return end
-  if not RAVE_MODE and not TAPPY_MODE then return end
-
-  local audioActive, mprisPlaying = parseAudioState(stateCsv)
-  if not audioActive then
-    audioIntensity = 0
-    return
-  end
-  if USE_MPRIS_FILTER and not mprisPlaying then
-    return
-  end
-
-  local values = parseCsvNumbers(valuesCsv)
-  if #values == 0 then
-    audioIntensity = 0
-    return
-  end
-
-  local subBassCount = math.clamp(#values, 1, 4)
-  local bassCount = math.clamp(#values, 1, 8)
-  local midCount = math.clamp(#values, 9, 16)
-  local subBassAvg = average(values, 1, subBassCount)
-  local bassAvg = average(values, 1, bassCount)
-  local midAvg = average(values, 9, midCount)
-
-  bassIntensity = subBassAvg
-  audioIntensity = (bassAvg * 0.8) + (midAvg * 0.6)
-
-  local alpha = 0.75
-  previousIntensity = smoothedIntensity
-  smoothedIntensity = alpha * audioIntensity + (1 - alpha) * smoothedIntensity
-
-  local intensityDelta = smoothedIntensity - previousIntensity
-  local isBeat = (intensityDelta > beatDeltaThreshold and smoothedIntensity > beatThreshold * 0.5)
-      or (smoothedIntensity > beatThreshold and intensityDelta > 0)
-
-  if isBeat and beatCooldownTicks <= 0 then
-    if RAVE_MODE then
-      rainbowIndex = (rainbowIndex % #rainbowColors) + 1
-      raveFlashTicks = 2
-      refreshDisplay()
-    end
-
-    if TAPPY_MODE then
-      onBeatTap(bassIntensity > bigBeatThreshold)
-    end
-
-    beatCooldownTicks = 2
   end
 end
 

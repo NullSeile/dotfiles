@@ -1,0 +1,41 @@
+{
+  "mode": "{{ mode }}",
+  "light": {
+    "darkest": [{{ colors.surface_container_lowest.light.rgb_csv }}],
+    "dark": [{{ colors.surface_container_low.light.rgb_csv }}],
+    "light": [{{ colors.surface_container_high.light.rgb_csv }}],
+    "lightest": [{{ colors.surface_container_highest.light.rgb_csv }}],
+    "shadow": [{{ colors.surface_container_low.dark.rgb_csv | set_saturation 100 }}],
+    "primary": [{{ colors.primary.dark.rgb_csv }}],
+    "secondary": [{{ colors.secondary.dark.rgb_csv }}],
+    "tertiary": [{{ colors.tertiary.dark.rgb_csv }}],
+    "error": [{{ colors.error.dark.rgb_csv }}],
+    "white": [{{ colors.terminal_bright_white.dark.rgb_csv }}],
+    "gray": [{{ colors.terminal_bright_black.dark.rgb_csv }}],
+    "black": [{{ colors.terminal_normal_black.dark.rgb_csv }}],
+    "red": [{{ colors.terminal_normal_red.dark.rgb_csv }}],
+    "yellow": [{{ colors.terminal_normal_yellow.dark.rgb_csv }}],
+    "green": [{{ colors.terminal_normal_green.dark.rgb_csv }}],
+    "blue": [{{ colors.terminal_normal_blue.dark.rgb_csv }}],
+    "purple": [{{ colors.terminal_normal_magenta.dark.rgb_csv }}]
+  },
+  "dark": {
+    "darkest": [{{ colors.surface_container_lowest.dark.rgb_csv }}],
+    "dark": [{{ colors.surface_container_low.dark.rgb_csv }}],
+    "light": [{{ colors.surface_container_high.dark.rgb_csv }}],
+    "lightest": [{{ colors.surface_container_highest.dark.rgb_csv }}],
+    "shadow": [{{ colors.surface_container_low.dark.rgb_csv | set_saturation 100 }}],
+    "primary": [{{ colors.primary.dark.rgb_csv }}],
+    "secondary": [{{ colors.secondary.dark.rgb_csv }}],
+    "tertiary": [{{ colors.tertiary.dark.rgb_csv }}],
+    "error": [{{ colors.error.dark.rgb_csv }}],
+    "white": [{{ colors.terminal_bright_white.dark.rgb_csv }}],
+    "gray": [{{ colors.terminal_bright_black.dark.rgb_csv }}],
+    "black": [{{ colors.terminal_normal_black.dark.rgb_csv }}],
+    "red": [{{ colors.terminal_normal_red.dark.rgb_csv }}],
+    "yellow": [{{ colors.terminal_normal_yellow.dark.rgb_csv }}],
+    "green": [{{ colors.terminal_normal_green.dark.rgb_csv }}],
+    "blue": [{{ colors.terminal_normal_blue.dark.rgb_csv }}],
+    "purple": [{{ colors.terminal_normal_magenta.dark.rgb_csv }}]
+  }
+}

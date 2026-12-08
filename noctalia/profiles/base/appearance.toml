@@ -2,9 +2,15 @@
 font_family = "Maple Mono"
 password_style = "random"
 avatar_path = "/home/lia/Pictures/2025-06-16-230436_hyprshot.png"
+card_borders = false
+settings_expand_all_groups = true
 
 [shell.animation]
 speed = 2.0
+
+[shell.screen_corners]
+enabled = true
+size = 10
 
 [shell.panel]
 control_center_placement = "floating"
@@ -34,6 +40,8 @@ community_ids = [
     "spicetify",
     "zen-browser",
     "discord",
+    "blender",
+    "gimp",
     "obsidian",
     "steam",
     "vicinae",

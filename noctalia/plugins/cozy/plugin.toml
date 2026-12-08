@@ -1,0 +1,21 @@
+id = "nullptr/cozy"
+name = "Cozy wallpaper"
+version = "0.1.3"
+plugin_api = 26
+author = "nullptr"
+license = "MIT"
+dependencies = ["uv"]
+tags = ["wallpaper"]
+icon = "home"
+description = "Recolors a room illustration from the theme and sets it as the wallpaper."
+
+[[setting]]
+key = "invert"
+type = "bool"
+label_key = "settings.invert.label"
+description_key = "settings.invert.description"
+default = true
+
+[[service]]
+id = "service"
+entry = "service.luau"

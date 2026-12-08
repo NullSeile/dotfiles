@@ -8,7 +8,10 @@ input_path = "~/.config/noctalia/templates/hyprland/hyprland.lua"
 output_path = "~/.config/hypr/noctalia.lua"
 
 [theme.templates.user.bg]
-input_path = "~/.config/noctalia/templates/bg.py"
-output_path = "~/dev/background/bg.py"
-post_hook = "bash ~/dev/background/apply.sh"
+input_path = "~/dotfiles/noctalia/plugins/cozy/colors.tpl"
+output_path = "$XDG_STATE_HOME/noctalia/plugins/data/nullptr/cozy/colors.json"
+post_hook = "noctalia msg plugin nullptr/cozy:service all generate"
 
+[theme.templates.user.web]
+input_path = "~/dev/noctalia-web-theme/colors.template.less"
+output_path = "~/dev/noctalia-web-theme/colors.less"

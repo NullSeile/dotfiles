@@ -10,7 +10,7 @@ name = "Bongo Cat (kanata)"
 version = "1.1.2"
 author = "nullptr"
 license = "MIT"
-dependencies = []
+dependencies = ["python3", "aubio"]
 icon = "cat"
 plugin_api = 3
 description = "A cat that slaps your bar when you type or to the beat."
@@ -46,9 +46,3 @@ entry = "bongocat.luau"
   default = false
   visible_when = { key = "audio_spectrum", values = ["true"] }
 
-  [[widget.setting]]
-  key = "use_mpris_filter"
-  type = "bool"
-  label_key = "settings.use_mpris_filter.label"
-  default = false
-  visible_when = { key = "audio_spectrum", values = ["true"] }
