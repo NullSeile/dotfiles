@@ -1,8 +1,7 @@
 # Noctalia Lyrics 2.1
 
 Synchronized lyrics for the Noctalia bar, fetched directly from public
-providers (no extra Python packages), with karaoke highlighting,
-marquee scrolling, and flexible layout controls.
+providers (no extra Python packages), with karaoke highlighting, scrolling, and optional fade-in.
 
 ## Plugin
 
@@ -20,8 +19,8 @@ marquee scrolling, and flexible layout controls.
   provider list as arguments. The script prints one JSON line per provider as
   soon as that provider accepts, then `{"type":"done"}`. The service publishes
   each hit immediately; the bar shows the best line so far while the rest run.
-- `lyrics.luau` is a pure presentation widget: it mirrors the published state
-  and renders karaoke-highlighted lines.
+- `lyrics.luau` is the bar widget: it mirrors the published state and renders
+  karaoke-highlighted lines with scrolling and optional fade-in.
 
 ## Requirements
 
@@ -38,16 +37,15 @@ as a JSON line as soon as it is accepted:
 | ID | Notes |
 | --- | --- |
 | `lrclib` | Public LRCLIB search. Ranked by title/artist/album, then duration, then synced over plain. |
-| `netease` | NetEase Cloud Music. Line LRC, plus YRC (JSON or KRC text) and KRC when enhanced. |
+| `netease` | NetEase Cloud Music. Prefers YRC/KRC word timing, then line LRC. |
 | `kugou` | Kugou Music. Line LRC. |
 | `lrcmux` | One recording from lrcmux. Word times when the body is word-timed. A live, remix, or far-off duration is dropped. |
 | `lyricsplus` | LyricsPlus syllables or lines. A named metadata mismatch is dropped. A body with no title is kept. |
 
 The `providers` setting reorders or disables them. `allow_plain_text` permits
-unsynced lyrics when nothing timed is found.
-
-`enhanced` asks providers that have word timing to use it (LRCLIB Lyricsfile,
-NetEase YRC/KRC, lrcmux words, LyricsPlus syllables).
+unsynced lyrics when nothing timed is found. Word/character timing is always
+requested when a provider has it (LRCLIB Lyricsfile, NetEase YRC/KRC, lrcmux
+words, LyricsPlus syllables).
 
 ## Usage
 

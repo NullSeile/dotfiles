@@ -16,7 +16,6 @@ type ServiceConfig = {
   poll_interval_ms: number,
   providers: { string },
   allow_plain_text: boolean,
-  enhanced: boolean,
 }
 
 type PlayerRow = {
@@ -67,7 +66,6 @@ local config: ServiceConfig = {
   poll_interval_ms = 500,
   providers = {},
   allow_plain_text = true,
-  enhanced = false,
 }
 
 local maxCachedTracks = 30
@@ -271,7 +269,6 @@ local function loadConfig()
   config.poll_interval_ms = math.max(100, tonumber(tostring(noctalia.getConfig("poll_interval_ms"))) or 500)
   config.providers = normalizeProviders(noctalia.getConfig("providers"))
   config.allow_plain_text = noctalia.getConfig("allow_plain_text") ~= false
-  config.enhanced = noctalia.getConfig("enhanced") == true
 end
 
 local function asCharTimes(value: any): { number }
@@ -289,14 +286,15 @@ local function asLyricLines(value: any): { LyricLine }?
   for _, item in ipairs(value :: { any }) do
     if type(item) == "table" then
       local record = item :: { [string]: any }
-      local text = record.text
-      if type(text) == "string" and text ~= "" then
+      local isCue = record.cue == true
+      local text = if type(record.text) == "string" then record.text :: string else ""
+      if isCue or text ~= "" then
         lines[#lines + 1] = {
           time = if type(record.time) == "number" then record.time else -1,
           duration = if type(record.duration) == "number" then record.duration else 0,
           text = text,
           chars = asCharTimes(record.chars),
-          cue = record.cue == true,
+          cue = isCue,
         }
       end
     end
@@ -322,6 +320,10 @@ local function linesAreEnhanced(lines: { LyricLine }): boolean
   return false
 end
 
+local function linesAreSynced(lines: { LyricLine }): boolean
+  return #lines > 0 and lines[1].time >= 0
+end
+
 local function bucketFor(tk: string): { [string]: { LyricLine } }?
   if tk == incomingKey then return incoming end
   return resultsCache[tk]
@@ -340,22 +342,31 @@ local function showLyrics(tk: string, source: string, lines: { LyricLine })
   noctalia.state.set("lyrics_source_used", source)
 end
 
--- Prefer enhanced (word/char-timed) results. A saved preference only wins
--- among that preferred pool, so a non-enhanced favorite does not beat an
--- enhanced alternative for the same track.
+-- Prefer word-timed, then line-synced, then unsynced. A saved preference
+-- only wins inside the best available tier, so plain text never beats a
+-- timed alternative for the same track.
 local function preferredProvider(track: KeyableTrack, available: { string }): string?
   if #available == 0 then return nil end
   local bucket = bucketFor(trackKey(track))
   local pool = available
   if bucket ~= nil then
     local enhanced: { string } = {}
+    local synced: { string } = {}
     for _, source in ipairs(available) do
       local lines = bucket[source]
-      if lines ~= nil and linesAreEnhanced(lines) then
-        enhanced[#enhanced + 1] = source
+      if lines ~= nil then
+        if linesAreEnhanced(lines) then
+          enhanced[#enhanced + 1] = source
+        elseif linesAreSynced(lines) then
+          synced[#synced + 1] = source
+        end
       end
     end
-    if #enhanced > 0 then pool = enhanced end
+    if #enhanced > 0 then
+      pool = enhanced
+    elseif #synced > 0 then
+      pool = synced
+    end
   end
 
   local saved = providerPreferences[contentKey(track)]
@@ -495,7 +506,6 @@ local function fetchCommand(track: TrackRecord): string
     "--album", track.album,
     "--duration", tostring(math.floor(track.duration / 1000000)),
   }
-  if config.enhanced then args[#args + 1] = "--enhanced" end
   if not config.allow_plain_text then args[#args + 1] = "--no-plain" end
   for _, name in ipairs(config.providers) do
     args[#args + 1] = "--provider"
@@ -729,7 +739,6 @@ local function fetchOptionsSignature(): string
   return table.concat({
     table.concat(config.providers, "\n"),
     tostring(config.allow_plain_text),
-    tostring(config.enhanced),
   }, "\0")
 end
 

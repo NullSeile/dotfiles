@@ -52,13 +52,6 @@ label_key = "settings.allow_plain_text.label"
 description_key = "settings.allow_plain_text.description"
 default = true
 
-[[setting]]
-key = "enhanced"
-type = "bool"
-label_key = "settings.enhanced.label"
-description_key = "settings.enhanced.description"
-default = false
-
 # Headless background service: follows the shell's active MPRIS player,
 # fetches lyrics from the configured providers, publishes playback state.
 [[service]]
@@ -77,19 +70,13 @@ open_near_click = true
 
 [[widget]]
 id = "lyrics-bar"
-entry = "lyrics_simple.luau"
+entry = "lyrics.luau"
 
   # Visibility and sync.
   [[widget.setting]]
   key = "hide_when_paused"
   type = "bool"
   label_key = "settings.hide_when_paused.label"
-  default = false
-
-  [[widget.setting]]
-  key = "hide_when_no_lyrics"
-  type = "bool"
-  label_key = "settings.hide_when_no_lyrics.label"
   default = false
 
   [[widget.setting]]
@@ -133,28 +120,13 @@ entry = "lyrics_simple.luau"
   visible_when = { key = "karaoke_enabled", values = ["true"] }
 
   [[widget.setting]]
-  key = "gradient"
-  type = "bool"
-  label_key = "settings.gradient.label"
-  default = true
-  description_key = "settings.gradient.description"
-  visible_when = { key = "karaoke_enabled", values = ["true"] }
-
-  [[widget.setting]]
-  key = "animation"
-  type = "select"
-  label_key = "settings.animation.label"
-  default = "fade"
-  description_key = "settings.animation.description"
-  options = [
-    { value = "cascade", label_key = "settings.animation.options.cascade" },
-    { value = "wave", label_key = "settings.animation.options.wave" },
-    { value = "fade", label_key = "settings.animation.options.fade" },
-    { value = "typewriter", label_key = "settings.animation.options.typewriter" },
-    { value = "pulse", label_key = "settings.animation.options.pulse" },
-    { value = "blink", label_key = "settings.animation.options.blink" },
-    { value = "none", label_key = "settings.animation.options.none" },
-  ]
+  key = "fade_ms"
+  type = "int"
+  label_key = "settings.fade_ms.label"
+  description_key = "settings.fade_ms.description"
+  default = 260
+  min = 0
+  max = 1000
 
   # Width and spacing.
   [[widget.setting]]
@@ -165,26 +137,6 @@ entry = "lyrics_simple.luau"
   min = 8
   max = 80
   description_key = "settings.max_chars.description"
-
-  [[widget.setting]]
-  key = "window_mode"
-  type = "select"
-  label_key = "settings.window_mode.label"
-  description_key = "settings.window_mode.description"
-  default = "cells"
-  options = [
-    { value = "cells", label_key = "settings.window_mode.options.cells" },
-    { value = "units", label_key = "settings.window_mode.options.units" },
-  ]
-
-  [[widget.setting]]
-  key = "char_width"
-  type = "int"
-  label_key = "settings.char_width.label"
-  default = 9
-  min = 4
-  max = 24
-  description_key = "settings.char_width.description"
 
   # Typography.
   [[widget.setting]]
@@ -219,8 +171,14 @@ entry = "lyrics_simple.luau"
     { value = "heavy", label_key = "settings.font_weight.options.heavy" },
   ]
 
-
   # Intro/interlude cue styling.
+  [[widget.setting]]
+  key = "cue_text"
+  type = "string"
+  label_key = "settings.cue_text.label"
+  description_key = "settings.cue_text.description"
+  default = "•••••"
+
   [[widget.setting]]
   key = "cue_font_mode"
   type = "select"

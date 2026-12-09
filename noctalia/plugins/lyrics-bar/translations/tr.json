@@ -26,23 +26,6 @@
       "description": "Hiçbir kaynak eş zamanlı söz sunmadığında eş zamanlanmamış sözlerine geri dön.",
       "label": "Düz metin sözlerine izin ver"
     },
-    "animation": {
-      "description": "Şarkı sözlerinin satır değişimine göre animasyonu.",
-      "label": "Animasyon",
-      "options": {
-        "blink": "Yanıp sönerek",
-        "cascade": "Karakter kademeli",
-        "fade": "Solan",
-        "none": "Animasyonsuz",
-        "pulse": "Nabız solması",
-        "typewriter": "Daktilo belirmesi",
-        "wave": "Dalga şeklinde karakterler"
-      }
-    },
-    "char_width": {
-      "description": "Araç genişliğini ayarlamak için kullanılan, karakter başına yaklaşık piksel genişliği.",
-      "label": "Karakter genişliği (px)"
-    },
     "cue_font_mode": {
       "description": "Giriş ve ara bölümlerindeki karakterlerin Noctalia arayüz fontunu mı yoksa başka bir fontu mu kullanacağını seçin.",
       "label": "Giriş/ara yazı tipi modu",
@@ -51,6 +34,10 @@
         "follow": "Arayüz fontunu kullan"
       }
     },
+    "cue_text": {
+      "description": "Giriş, ara ve kapanış boşluklarında gösterilecek metin. Boş bırakırsanız cue metni gizlenir.",
+      "label": "Giriş/ara metni"
+    },
     "karaoke_enabled": {
       "description": "Şarkı sözlerini karakter karakter vurgula. Gerçek zamanlama yoksa, aşağıdaki seçenek zorunlu kılmadıkça satır boyunca simüle edilir.",
       "label": "Karakter karakter karaoke"
@@ -58,6 +45,10 @@
     "karaoke_require_timing": {
       "description": "Karakter karakter karaoke yalnızca kaynak kelime veya karakter zamanlaması verdiğinde çalışır. Yalnızca satır zamanlı sözler tamamen vurgulanır.",
       "label": "Kelime zamanlaması gerekli"
+    },
+    "fade_ms": {
+      "label": "Satır solması (ms)",
+      "description": "Yeni sözlerin solarak görünme süresi. Kapatmak için 0 yapın."
     }
   }
 }

@@ -4,7 +4,7 @@
 Usage: fetch_lyrics.py --title TITLE [--artist ARTIST] [--album ALBUM]
                        [--duration SECONDS]
                        (--provider NAME... | --all-providers)
-                       [--enhanced] [--no-plain]
+                       [--no-plain]
 
 Duration is seconds. Repeat --provider to set the search order, or pass
 --all-providers to query every provider. The script prints one JSON object
@@ -19,10 +19,11 @@ Each line is {"time": int, "duration": int, "text": str, "chars": [int]}.
 `time` is milliseconds from the start of the track, or -1 for plain text.
 `chars[i]` is when character i of `text` lights up. Word-timed sources are
 spread across each word before the line is returned.
-Timed lyrics may include synthetic cue lines with `"cue": true`.
+Timed lyrics may include synthetic cue lines with `"cue": true` and empty
+`text`; the widget chooses how to render them.
 
 Parsers, each returning [] when the text is not that format:
-  parse_lrc           standard and enhanced LRC
+  parse_lrc           standard and word-timed LRC
   parse_krc           KRC / YRC / QRC line text
   parse_yrc           JSON word list
   parse_lyricsfile    LRCLIB Lyricsfile YAML
@@ -107,7 +108,6 @@ class Track:
 @dataclass(frozen=True, slots=True)
 class Options:
     providers: tuple[str, ...]
-    enhanced: bool = False
     allow_plain_text: bool = True
 
 
@@ -298,7 +298,7 @@ def _offset(text: str) -> int:
 # ---------------------------------------------------------------------------
 
 def _word_timings(body: str) -> tuple[str, list[int]]:
-    """Split an enhanced-LRC body into visible text and per-character times."""
+    """Split a word-timed LRC body into visible text and per-character times."""
     if not WORD_TAG.search(body):
         return body, []
 
@@ -325,7 +325,7 @@ def _word_timings(body: str) -> tuple[str, list[int]]:
 
 
 def parse_lrc(text: str) -> list[Line]:
-    """Parse standard LRC and enhanced LRC word tags. KRC lines are ignored."""
+    """Parse standard LRC and word-timed LRC tags. KRC lines are ignored."""
     text = _newlines(text)
     offset = _offset(text)
     lines: list[Line] = []
@@ -526,8 +526,8 @@ def _aligned_chars(text: str, words: Sequence[tuple[str, int]]) -> list[int]:
     return filled
 
 
-def parse_lrcmux(data: Any, *, enhanced: bool) -> list[Line]:
-    """Parse an lrcmux `get` body. Word times are kept only when enhanced."""
+def parse_lrcmux(data: Any) -> list[Line]:
+    """Parse an lrcmux `get` body. Word times are kept when the body has them."""
     body = as_dict(data)
     level = clean(as_dict(body.get("meta")).get("level"))
     if level not in {"word", "line", "none"}:
@@ -548,7 +548,7 @@ def parse_lrcmux(data: Any, *, enhanced: bool) -> list[Line]:
         end = as_int(item.get("end"), -1)
         duration = max(0, end - start) if end >= start else 0
         chars: list[int] = []
-        if enhanced and level == "word":
+        if level == "word":
             words = [
                 (str(word.get("text") or ""), as_int(word.get("start"), -1))
                 for word in as_list(item.get("words"))
@@ -560,10 +560,10 @@ def parse_lrcmux(data: Any, *, enhanced: bool) -> list[Line]:
     return lines
 
 
-def parse_lyricsplus(data: Any, *, enhanced: bool) -> list[Line]:
+def parse_lyricsplus(data: Any) -> list[Line]:
     """Parse a LyricsPlus `v2/lyrics/get` body.
 
-    Syllable times are kept only when enhanced and the body says `Word`.
+    Syllable times are kept when the body says `Word`.
     Background syllables are left out of the line.
     """
     body = as_dict(data)
@@ -579,7 +579,7 @@ def parse_lyricsplus(data: Any, *, enhanced: bool) -> list[Line]:
         chars: list[int] = []
         text = ""
         syllables = as_list(item.get("syllabus"))
-        if enhanced and kind == "Word" and syllables:
+        if kind == "Word" and syllables:
             pieces: list[str] = []
             spans: list[tuple[str, int]] = []
             for syllable in syllables:
@@ -834,7 +834,7 @@ def request_json(url: str, headers: Mapping[str, str] | None = None, timeout: in
 # ---------------------------------------------------------------------------
 
 def from_lrclib(track: Track, options: Options) -> Lyrics | None:
-    """LRCLIB. Lyricsfile when enhanced, otherwise synced LRC, otherwise plain."""
+    """LRCLIB. Prefer Lyricsfile, then synced LRC, then plain."""
     params: dict[str, str] = {"track_name": track.title, "artist_name": track.artist}
     if track.album:
         params["album_name"] = track.album
@@ -848,14 +848,13 @@ def from_lrclib(track: Track, options: Options) -> Lyrics | None:
         f'lrclib: picked "{hit.title}" / "{hit.artist}" '
         f"duration={hit.duration}s synced={synced} candidates={len(matches)}"
     )
-    if options.enhanced:
-        lyricsfile = clean(hit.lyricsfile)
-        if lyricsfile:
-            lines = parse_lyricsfile(lyricsfile)
-            if lines:
-                log(f"lrclib: using lyricsfile ({len(lines)} lines)")
-                return accept("lrclib", lines, options, track)
-            log("lrclib: lyricsfile parse failed, falling back to LRC")
+    lyricsfile = clean(hit.lyricsfile)
+    if lyricsfile:
+        lines = parse_lyricsfile(lyricsfile)
+        if lines:
+            log(f"lrclib: using lyricsfile ({len(lines)} lines)")
+            return accept("lrclib", lines, options, track)
+        log("lrclib: lyricsfile parse failed, falling back to LRC")
     if hit.synced:
         lines = parse_lrc(hit.synced)
     elif options.allow_plain_text and hit.plain:
@@ -867,7 +866,7 @@ def from_lrclib(track: Track, options: Options) -> Lyrics | None:
 
 
 def from_netease(track: Track, options: Options) -> Lyrics | None:
-    """NetEase. Enhanced prefers YRC, then KRC, then LRC. Otherwise LRC first."""
+    """NetEase. Prefer YRC, then KRC, then LRC."""
     term = " ".join(part for part in (track.title, track.artist) if part)
     headers = {"Referer": "https://music.163.com/"}
     search = as_dict(request_json(with_query("https://music.163.com/api/search/get", {
@@ -891,7 +890,7 @@ def from_netease(track: Track, options: Options) -> Lyrics | None:
         "id": best.get("id"), "lv": 1, "kv": 1, "yv": 1,
     }), headers))
 
-    fields = ("yrc", "klyric", "lrc") if options.enhanced else ("lrc", "yrc", "klyric")
+    fields = ("yrc", "klyric", "lrc")
     lines: list[Line] = []
     used = ""
     for name in fields:
@@ -964,7 +963,7 @@ def _track_query(track: Track) -> dict[str, Any]:
 
 
 def from_lrcmux(track: Track, options: Options) -> Lyrics | None:
-    """lrcmux. One recording; word times when enhanced and the body has them."""
+    """lrcmux. One recording; word times when the body has them."""
     params = {"format": "json", "level": "word", **_track_query(track)}
     data = as_dict(request_json(with_query("https://api.lrcmux.dev/get", params)))
     recording = as_dict(data.get("track"))
@@ -978,11 +977,11 @@ def from_lrcmux(track: Track, options: Options) -> Lyrics | None:
         return None
     level = clean(as_dict(data.get("meta")).get("level"))
     log(f'lrcmux: using "{clean(title)}" level={level or "?"} duration={duration}s')
-    return accept("lrcmux", parse_lrcmux(data, enhanced=options.enhanced), options, track)
+    return accept("lrcmux", parse_lrcmux(data), options, track)
 
 
 def from_lyricsplus(track: Track, options: Options) -> Lyrics | None:
-    """LyricsPlus. Syllable times when enhanced and the body says Word."""
+    """LyricsPlus. Syllable times when the body says Word."""
     data = as_dict(request_json(with_query(
         "https://lyricsplus.binimum.org/v2/lyrics/get", _track_query(track),
     )))
@@ -1001,7 +1000,7 @@ def from_lyricsplus(track: Track, options: Options) -> Lyrics | None:
     kind = clean(data.get("type")) or "?"
     source = clean(meta.get("source"))
     log(f"lyricsplus: using type={kind}" + (f" source={source}" if source else ""))
-    return accept("lyricsplus", parse_lyricsplus(data, enhanced=options.enhanced), options, track)
+    return accept("lyricsplus", parse_lyricsplus(data), options, track)
 
 
 Adapter = Callable[[Track, Options], Lyrics | None]
@@ -1079,7 +1078,6 @@ INTRO_MIN_MS = 6000
 INTERLUDE_MIN_MS = 5000
 ESTIMATED_MIN_MS = 3200
 ESTIMATED_MAX_MS = 6000
-CUE_TEXT = "•••••"
 
 
 def _estimate_line_duration_ms(line: Line, next_time: int, track_end_ms: int) -> int:
@@ -1101,15 +1099,14 @@ def _estimate_line_duration_ms(line: Line, next_time: int, track_end_ms: int) ->
 
 
 def inject_cues(lines: list[Line], track_end_ms: int) -> list[Line]:
-    """Insert intro/interlude/outro cue lines so the widget can render directly."""
+    """Insert intro/interlude/outro cue markers; display text is left to the client."""
     if not lines or lines[0].time < 0:
         return lines
-    text = CUE_TEXT
     enriched: list[Line] = []
     first_time = lines[0].time
     if first_time >= INTRO_MIN_MS:
         intro_duration = max(0, first_time - 1)
-        enriched.append(Line(time=0, duration=intro_duration, text=text, cue=True))
+        enriched.append(Line(time=0, duration=intro_duration, text="", cue=True))
 
     for index, line in enumerate(lines):
         next_time = lines[index + 1].time if index + 1 < len(lines) else track_end_ms
@@ -1130,7 +1127,7 @@ def inject_cues(lines: list[Line], track_end_ms: int) -> list[Line]:
                 enriched.append(Line(
                     time=interlude_start,
                     duration=cue_duration,
-                    text=text,
+                    text="",
                     cue=True,
                 ))
 
@@ -1142,7 +1139,7 @@ def inject_cues(lines: list[Line], track_end_ms: int) -> list[Line]:
             enriched.append(Line(
                 time=last_end,
                 duration=outro_gap,
-                text=text,
+                text="",
                 cue=True,
             ))
     return enriched
@@ -1181,7 +1178,7 @@ def fetch(
     log(
         f'search "{track.title}" / "{track.artist}" '
         f'providers={",".join(options.providers)} '
-        f"enhanced={options.enhanced} plain={options.allow_plain_text}"
+        f"plain={options.allow_plain_text}"
     )
     results: list[Lyrics] = []
     last_error = "no lyrics found"
@@ -1217,7 +1214,6 @@ def parse_request(argv: Sequence[str]) -> tuple[Track | None, Options | None, st
     chosen = parser.add_mutually_exclusive_group(required=True)
     chosen.add_argument("--provider", action="append", dest="providers")
     chosen.add_argument("--all-providers", action="store_true")
-    parser.add_argument("--enhanced", action="store_true")
     parser.add_argument("--no-plain", action="store_true")
     parser.add_argument("--debug", action="store_true")
     try:
@@ -1235,7 +1231,6 @@ def parse_request(argv: Sequence[str]) -> tuple[Track | None, Options | None, st
     )
     options = Options(
         providers=tuple(ADAPTERS) if args.all_providers else tuple(args.providers),
-        enhanced=args.enhanced,
         allow_plain_text=not args.no_plain,
     )
     return track, options, None
